@@ -1,76 +1,112 @@
 import 'dart:io';
 
 void main() {
-  List<List<String>> seats = List.generate(
+  List<List<bool>> seats = List.generate(
     5,
-    (_) => List.generate(5, (_) => "E"),
+    (int index) => List.filled(5, false),
   );
+  Map<List<int>, Map<String, String>> bookings = {};
 
-  Map<String, Map<String, String>> bookings = {};
+  bool flag = true;
 
-  while (true) {
-    showMenu();
-    int choice = int.parse(stdin.readLineSync()!);
+  while (flag) {
+    displayOptions();
+    int choice = userInput();
 
-    if (choice == 1) {
-      bookSeat(seats, bookings);
-    } else if (choice == 2) {
-      showSeats(seats);
-    } else if (choice == 3) {
-      showUsers(bookings);
-    } else if (choice == 4) {
-      print("See You Back");
-      break;
+    switch (choice) {
+      case 1:
+        displaySeats(seats);
+        break;
+
+      case 2:
+        newBook(seats, bookings);
+        break;
+
+      case 3:
+        displayBookings(bookings);
+        break;
+
+      case 4:
+        flag = false;
+        break;
+
+      default:
+        print("Invalid choice");
     }
   }
 }
 
-void showMenu() {
-  print("1 book seat");
-  print("2 show seats");
-  print("3 show users");
-  print("4 exit");
+void displayOptions() {
+  print("\n1. Display Seats");
+  print("2. Book Seat");
+  print("3. Display Bookings");
+  print("4. Exit");
+  print("Enter your choice:");
 }
 
-void bookSeat(
-  List<List<String>> seats,
-  Map<String, Map<String, String>> bookings,
+int userInput() {
+  while (true) {
+    String? input = stdin.readLineSync();
+    int? choice = int.tryParse(input ?? "");
+
+    if (choice == null) {
+      print("Please enter a valid number:");
+      continue;
+    }
+
+    if (choice >= 1 && choice <= 4) {
+      return choice;
+    } else {
+      print("Invalid choice, try again:");
+    }
+  }
+}
+
+void displaySeats(List<List<bool>> seats) {
+  for (int i = 0; i < seats.length; i++) {
+    for (int j = 0; j < seats[i].length; j++) {
+      if (seats[i][j] == true) {
+        stdout.write("B ");
+      } else {
+        stdout.write("E ");
+      }
+    }
+    print("");
+  }
+}
+
+void newBook(
+  List<List<bool>> seats,
+  Map<List<int>, Map<String, String>> bookings,
 ) {
-  print("enter row (1-5)");
-  int r = int.parse(stdin.readLineSync()!);
+  print("Enter row number (0-4):");
+  int row = int.parse(stdin.readLineSync()!);
 
-  print("enter col (1-5)");
-  int c = int.parse(stdin.readLineSync()!);
+  print("Enter seat number (0-4):");
+  int col = int.parse(stdin.readLineSync()!);
 
-  r--;
-  c--;
-
-  if (seats[r][c] == "E") {
-    print("enter name");
-    String name = stdin.readLineSync()!;
-
-    print("enter phone");
-    String phone = stdin.readLineSync()!;
-
-    seats[r][c] = "B";
-
-    String key = "${r + 1},${c + 1}";
-    bookings[key] = {"name": name, "phone": phone};
-
-    print("seat booked");
-  } else {
-    print("seat already booked");
+  if (seats[row][col] == true) {
+    print("Seat already booked");
+    return;
   }
+
+  print("Enter your name:");
+  String name = stdin.readLineSync()!;
+
+  seats[row][col] = true;
+
+  bookings[[row, col]] = {"name": name};
+
+  print("Seat booked successfully");
 }
 
-void showSeats(List<List<String>> seats) {
-  for (var row in seats) {
-    print(row.join(" "));
+void displayBookings(Map<List<int>, Map<String, String>> bookings) {
+  if (bookings.isEmpty) {
+    print("No bookings yet");
+    return;
   }
-}
 
-void showUsers(Map<String, Map<String, String>> bookings) {
-  bookings.forEach((seat, data) {
-    print("Seat $seat: ${data["name"]} - ${data["phone"]}");
+  bookings.forEach((seat, info) {
+    print("Seat Row: ${seat[0]}, Column: ${seat[1]} - Name: ${info["name"]}");
   });
 }
